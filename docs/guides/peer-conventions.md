@@ -1,6 +1,6 @@
 # 对端业务约定与跨语言实现指引
 
-> 本文是外部对端（QQ 群服互通如 napukettoqq / Koishi 插件、Java/Kotlin/C++ 等多语言实现）接入时的业务映射与序列化实践约定；线协议语义见[连接生命周期](../protocol/lifecycle.md)与[帧目录](../protocol/frames.md)。
+> 本文是外部对端（QQ 群服互通如 Napuketto / Adapter-Koishi、Java/Kotlin/C++ 等多语言实现）接入时的业务映射与序列化实践约定；线协议语义见[连接生命周期](../protocol/lifecycle.md)与[帧目录](../protocol/frames.md)。
 
 ## 跨语言实现硬约束
 

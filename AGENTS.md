@@ -1,77 +1,59 @@
-# KuroProtocol 工程指南
+# Protocol 工程指南
 
-> 本文件是项目级指令。开始任何工作前，先读本文件与 `docs/protocol/versioning.md`（版本演进与
-> bump 规则）→ `docs/protocol/lifecycle.md` 与 `docs/protocol/frames.md`（跨仓规格契约）
-> → `docs/protocol/fixtures.md`（夹具格式）。文档总入口见 `docs/README.md`。
+> **上下文省流铁律（必读）**：
+>
+> 1. **按需读文档**：严禁开局通读全仓文档。仅在修改协议帧、版本或夹具时按需读取对应的 `docs/protocol/` 或 `docs/architecture/` 文档。
+> 2. **禁止全量刷屏**：日常修改优先精确跑单文件测试（`pnpm exec vitest run <文件>`）；构建使用 `pnpm build:quiet`；`pnpm check` / `pnpm gate` 已覆盖静态检查与静默构建，严禁在已跑门禁后重复跑 `lint` 或裸 `pnpm build`。
+> 3. **不读产物与依赖目录**：严禁读取 `dist/`、`node_modules/` 及无关的历史只读夹具目录。
 
-## 本仓是什么
+## 项目概览
 
-kurobridge-ws 协议的家：zod schema SSOT + 对端接入规格书 + 金样本夹具，发布名 `@kuro-bridge/protocol`。
-KuroBridge 生态的契约源——消费方包括主仓 KuroAdapter（全量线：Java 薄壳 + Node 业务核心）、
-KuroAdapter-Pure（纯净线：纯 Java Paper 插件）与第三方对端（napukettoqq / koishi 插件 / 其它实现）。
+Protocol（发布包名 `@kuro-bridge/protocol`，MIT 协议）：`kurobridge-ws` 线协议的唯一契约源（SSOT），向 MC 服务端实现（`Omni`、`PureJE`、`PureBE`）与聊天对端（`Adapter-Koishi`、第三方对端）提供 zod schema、跨仓规格文档与随包分发的金样本夹具。技术栈：pnpm + TypeScript (ESM + CJS 双格式) + tsdown + Biome + Fallow + Vitest。
 
-2026-09-15 自主仓 KuroAdapter（commit `59d3be7`）`bridge/protocol/` 平移拆分而来。
+## 硬性约束
 
-## 硬性约束（违反 = 错误）
+1. **SSOT 唯一**：`src/` 的 zod schema 是 `kurobridge-ws` 消息类型的唯一来源。任何消费方严禁手写消息类型，必须从 `@kuro-bridge/protocol` 导入。
+2. **四件套同改**：任何协议变更必须在同一次提交内同步更新：① `src/` schema、② `docs/protocol/` 规格文档（按变更面更新 `lifecycle.md` / `frames.md` / `ipc.md`）、③ `fixtures/` 金样本（结构格式变更同步更新 `docs/protocol/fixtures.md`）、④ `docs/protocol/versioning.md`。缺一不可；协议语义严禁自行发明，须先在 `docs/protocol/versioning.md` 立条目后再改 schema。
+3. **包版本与协议版本恒等**：`package.json` 的 `version` 必须严格等于 `src/meta.ts` 的 `PROTOCOL_VERSION`（由 `pnpm verify:version` 校验）；协议版本演进即包版本演进，不引入 changesets。
+4. **`src/` 零 Node API**：`tsconfig.json` 配置 `types: []`，`src/` 与 `tests/` 严禁引入 `fs`、`process`、`ws` 等 Node API（夹具测试通过静态 JSON import 引入），target 为 ES2020，保证 QuickJS 等轻量运行时可直接执行。
+5. **fixtures 物理契约**：`fixtures/` 按 `v<major>.<minor>/` 分目录存放（版本目录由 `package.json` 版本号推导）；已发布历史版本目录严格只读，只随新协议版本新增目录，不回改已发布夹具。新增金样本须同步更新对应 `SHA256SUMS` 与 `tests/fixtures.test.ts` 注册表。
+6. **文档与 schema 一致**：`docs/protocol/` 为跨仓规格契约；文档与 schema 冲突时以 `src/` schema 为准并回改文档。
+7. **IPC 命名空间边界**：`src/messages/ipc.ts` 为 `Omni` 全量线（Java 薄壳与 Node 子进程间通道）专用，本仓只托管 schema，`PureJE` 与 WS 对端不消费。
+8. **发布链唯一**：发包仅通过 `.github/workflows/release.yml`（OIDC 可信发布与 `release` environment 审批）完成，禁止本地手动发布。
 
-1. **SSOT 唯一**：`src/` 的 zod schema 是 kurobridge-ws 消息类型的唯一来源。任何消费方（含姊妹仓）
-   禁止手写消息类型，必须 `import { ... } from "@kuro-bridge/protocol"`。
-2. **四件套同改**：任何协议变更 = 一次提交同时改齐 ① `src/` schema ② `docs/protocol/` 规格文档
-   （lifecycle / frames / ipc 按变更面）③ `fixtures/` 金样本（格式变更另改 `docs/protocol/fixtures.md`）
-   ④ `docs/protocol/versioning.md`。缺任何一件 = 工作未完成。
-3. **包版本 ≡ 协议版本**：`package.json` 的 `version` ≡ `src/meta.ts` 的 `PROTOCOL_VERSION`。
-   拆仓首发 0.4.0 即对齐协议 0.4.0；此后协议 bump 即包 bump，不存在「包版本独立演进」。
-4. **`src/` 零 Node API**：禁止 `fs` / `process` / `ws` 等任何 Node 依赖（tsconfig `types: []` 强制），
-   target ES2020，QuickJS（LSE）可直接跑。测试文件同样不引入 Node API（夹具用静态 JSON import）。
-5. **fixtures 是跨仓库物理契约**：`fixtures/v0.4/*.json` 会被实现阵营（如 KuroAdapter-Pure）按 pin
-   版本拷贝进各自测试资源消费。只随协议版本新增目录（`fixtures/` 下的 `v<version>/`），不修改已发布版本的夹具。
-6. **protocol/ 规格文档是跨仓库规格契约**：文档与 schema 冲突时以 `src/` schema 为准，并回改文档。
-7. **协议语义禁止自行发明**：语义变更需先在 `docs/protocol/versioning.md` 立条目（含出处），再动 schema。
+## 代码风格
 
-## 工作流
+- **格式与模块卫生**：4 空格缩进、LF 行尾、双引号、分号、尾逗号、行宽 100（以 `biome.jsonc` 为准）；类型导入一律使用 `import type`；禁止 `export *`；相对导入必须带 `.js` 扩展名（NodeNext + ESM）。
+- **强类型约束**：开启 `strict`、`noUncheckedIndexedAccess`、`exactOptionalPropertyTypes`、`verbatimModuleSyntax`、`erasableSyntaxOnly`、`noUnusedLocals`、`noUnusedParameters`；禁止裸 `any`（确需例外须注释说明原因），外部未知输入通过 `zod` 收窄。
+- **架构分层（由 `.fallowrc.jsonc` `boundaries` 强制）**：`src/meta.ts` 与 `src/frame.ts` 为零内部依赖底层；`src/messages/` 仅依赖 `src/frame.ts`；`src/fixtures.ts` 仅依赖 `src/frame.ts` 与 `src/messages/`；`src/index.ts` 为聚合公开入口；`scripts/` 保持零 `src/` 运行时依赖。
+- **门禁冲突先请示**：若 Biome 或 Fallow 规则阻塞了清晰直观的实现，严禁为凑绿强拆函数、扭曲代码或擅自放宽核心配置；必须说明触发规则与根因后由维护者裁决。
+- **注释规范**：注释只写当前不变量、协议语义约束与外部边界原因；严禁写入日期戳、阶段编号或历史修改流水账。
+
+## 工作流与门禁
 
 ```bash
-pnpm install            # 安装依赖（mise：node 26）
-pnpm check              # biome check + tsc --noEmit（已含 lint 与类型检查，勿重复单跑）
-pnpm fix                # biome 自动修复 + tsc
-pnpm test               # vitest run（默认 --reporter=agent --silent=passed-only，低噪音）
-pnpm build              # tsdown 双格式构建（人类使用，含产物清单）
-pnpm build:quiet        # tsdown --logLevel error（AI/门禁使用，仅报错）
-pnpm gate               # 提交前门禁（唯一权威）：check+test+build:quiet+verify:fixtures+verify:version+verify:docs
-pnpm verify:release     # 发布前终验（版本锚 / 夹具目录 / 版本史行 / npm pack 发布件清单；依赖 build）
+pnpm install                       # 安装依赖并同步 lockfile
+pnpm exec vitest run <测试文件>     # 日常单文件精确测试
+pnpm build:quiet                   # 静默构建双格式产物（ESM + CJS + d.ts）
+pnpm check                         # Biome 检查 + 双域 TS 类型检查（src + scripts）
+pnpm check:fallow                  # Fallow 死代码、依赖卫生与架构边界检查
+pnpm fix                           # Biome 自动修复 + TS 类型检查
+pnpm gate                          # 提交前唯一权威门禁：check + check:fallow + test + build:quiet + verify:fixtures + verify:version + verify:docs
+pnpm verify:release                # 发布前终验（依赖 build 产物；校验版本锚、夹具目录、版本史与 npm pack 清单）
 ```
 
-> **AI 上下文节流指引**：日常改动优先单文件精确验证（如 `pnpm exec vitest run tests/messages/ws.test.ts`），构建走 `pnpm build:quiet`；`pnpm check` / `pnpm gate` 已包含 lint、typecheck 与静默构建，禁止在已跑 `check` / `gate` 后重复执行全量 `lint` 或裸 `pnpm build` 刷屏。
+- `pnpm verify:trust` 仅在发布流水线 `publish` 阶段（具备 `id-token: write`）执行，本地运行会直接报错。
+- 根 `README.md` 面向公开受众维护；修改 `package.json` 依赖时须同步更新 `pnpm-lock.yaml`。
 
-`verify:release` 必须在 `pnpm gate`（含 build）之后跑；`pnpm verify:trust` 只在发布链的
-publish 环（有 `id-token: write`）有意义，本地会直接拒绝。
+## 文档地图
 
-发布：**只能从本仓出、且只经 `.github/workflows/release.yml`**（npm 可信发布 / OIDC，
-`release` environment 审批，仓内无长期 token；构建期代码与 token 分 job）。push main 时若
-`package.json` 版本尚未上架即触发，registry 比对保证幂等；版本 ≡ 协议版本由四件套手写，
-**不引入 changesets**。environment / npm 信任配置 / ruleset 等前置见 `.github/workflows/release.yml`。
-**已发布**：0.4.1（2026-10-24 经 OIDC 上架 npmjs，latest；0.4.0 为 2026-09-18 拆仓首发）；npm 旧线 0.1.0（拆仓前夜从主仓
-误发，两轴错位、exports 缺 require）已 deprecate。后续发布经 `.github/workflows/release.yml` 触发，
-背景与事故记录见 `docs/architecture/decisions.md` ADR-001。
-
-金样本随包分发（ADR-003）：`package.json` 的 `files` 含 `fixtures`，bin
-`kuro-bridge-verify-fixtures`——装包即得 `fixtures/v0.4/` + `SHA256SUMS`，包内一条命令两方
-校验（目录 ↔ SHA256SUMS + sha256 实算）。新增夹具流程：加 JSON + 重算 `SHA256SUMS` + 在
-`tests/fixtures.test.ts` 登记 import 与注册表条目（无需改任何份数字），详见 `docs/protocol/fixtures.md`。
-
-## 代码风格（biome 已强制，手动也须遵守）
-
-- 缩进 **space+4**，行尾 **LF**，双引号 + 分号 + 尾逗号，行宽 100（对齐主仓 KuroAdapter 的 biome.json）。
-- TS `strict` 全家桶 + `noUncheckedIndexedAccess` + `exactOptionalPropertyTypes` +
-  `verbatimModuleSyntax` + `erasableSyntaxOnly` + `noUnusedLocals/Parameters` 均为 error。
-- 类型导入一律 `import type`；禁止 `any`（例外必须注释说明原因）。
-- 相对导入带 `.js` 扩展名（NodeNext + ESM）。
-
-## 实现模式
-
-- **协议演进**：先读 `docs/protocol/versioning.md` 的 bump 规则（主版本兼容区间协商、breaking = 握手子协议字符串），
-  判定本次变更是 patch / minor / major，再按四件套同改落地。
-- **新帧落地顺序**：schema（`src/messages/ws.ts`）→ 单测（对齐 `*.test.ts` 正反用例风格）→
-  `docs/protocol/frames.md` 帧目录 → fixtures 金样本 → `docs/protocol/versioning.md` 条目。
-- **IPC 帧（`src/messages/ipc.ts`）**：属主仓 KuroAdapter 全量线（Java 薄壳 ↔ Node 子进程）专用命名空间，
-  本仓只托管 schema；纯净线（KuroAdapter-Pure）不消费。
+- [docs/README.md](docs/README.md)：文档总索引与意图导航
+- [docs/protocol/lifecycle.md](docs/protocol/lifecycle.md)：WS 连接生命周期、握手、鉴权、能力协商与重连策略
+- [docs/protocol/frames.md](docs/protocol/frames.md)：线格式、错误码、WS 帧目录与流式分段状态机
+- [docs/protocol/ipc.md](docs/protocol/ipc.md)：`Omni` 全量线 IPC 通道帧规范
+- [docs/protocol/fixtures.md](docs/protocol/fixtures.md)：金样本格式约定与维护流程
+- [docs/protocol/versioning.md](docs/protocol/versioning.md)：双层版本模型、兼容判定与版本简史
+- [docs/architecture/overview.md](docs/architecture/overview.md)：包结构、模块地图与核心设计
+- [docs/architecture/decisions.md](docs/architecture/decisions.md)：协议仓架构决策档案（ADR）
+- [docs/guides/peer-conventions.md](docs/guides/peer-conventions.md)：对端业务映射与跨语言序列化约定
+- [scripts/readme.md](scripts/readme.md)：门禁与校验脚本清单

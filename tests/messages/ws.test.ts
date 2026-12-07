@@ -75,7 +75,7 @@ describe("WS 侧 hello / hello_ack（1.0.0）", () => {
     it("hello 的 token 与 client 可选且拒绝空串及非字符串", () => {
         const base = {
             peerId: "stub",
-            platform: "napukettoqq",
+            platform: "napuketto",
             version: "1.0.0",
             protocolVersion: "1.0.0",
         };
@@ -84,11 +84,11 @@ describe("WS 侧 hello / hello_ack（1.0.0）", () => {
         ).toBe(true);
         const withMeta = helloFrame.safeParse({
             header: { type: "hello", id: UUID },
-            body: { ...base, token: "s3cret", client: "napukettoqq/1.0" },
+            body: { ...base, token: "s3cret", client: "napuketto/1.0" },
         });
         expect(withMeta.success).toBe(true);
         if (withMeta.success) {
-            expect(withMeta.data.body.client).toBe("napukettoqq/1.0");
+            expect(withMeta.data.body.client).toBe("napuketto/1.0");
             expect(withMeta.data.body.token).toBe("s3cret");
         }
 

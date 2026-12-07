@@ -11,7 +11,7 @@
 #            （id-token: write + environment 审批，**无** contents 写权限）
 #   tag      打 `v<version>` 注释 tag 并推送（contents: write，**无** id-token）
 #
-# 与 NapukettoQQ 的发布链相比刻意少了两样东西，因为本仓的发布形态不同：
+# 与 Napuketto 的发布链相比刻意少了两样东西，因为本仓的发布形态不同：
 #   · 没有 changesets / 自动版本提交：本仓版本 ≡ 协议版本，版本号是四件套手写的一部分
 #     （package.json ≡ src/meta.ts，verify:version 机器锚定），不存在「由 changeset 计算
 #     版本再提交回 main」的环节。故**不需要 GitHub App、不需要 bypass 规则集**，发布权
@@ -30,9 +30,9 @@
 #      后 dispatch，借 environment 拿 OIDC。
 # 单维护者可自审，所以它是「停顿 + 被窃 token 的告警」，不是「第二双眼睛」。
 # 若要去掉摩擦：可只删 Required reviewers、保留 environment 与分支策略；不要连
-# environment 一起删（claim 与分支门禁会同时消失）。详见 docs/guides/release.md §3.1。
+# environment 一起删（claim 与分支门禁会同时消失）。
 #
-# 前置（均为仓库 / npm 侧设置，非代码；逐条见 docs/guides/release.md §3）：
+# 前置（均为仓库 / npm 侧设置，非代码）：
 #   1. Settings → Environments 建 `release`，勾 Required reviewers、关闭管理员 bypass、
 #      Deployment branches 限制为 main。名字必须与 npm 信任配置的 environment claim 严格同名。
 #   2. npm 侧该包的信任配置：repository=Kuro-Bridge/Protocol、workflow=release.yml、
@@ -95,7 +95,7 @@ jobs:
             - if: steps.detect.outputs.needed == 'true'
               uses: actions/setup-node@v7
               with:
-                  node-version: 26 # 对齐 mise.toml
+                  node-version: 26
                   cache: pnpm
 
             - if: steps.detect.outputs.needed == 'true'

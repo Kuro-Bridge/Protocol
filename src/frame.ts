@@ -1,5 +1,5 @@
 /**
- * 帧格式：线格式 `{ header: { type, id? }, body }`（draft 见主仓 KuroAdapter docs/history/draft-v0.1.md §1，
+ * 帧格式：线格式 `{ header: { type, id? }, body }`（draft 见主仓 Omni docs/history/draft-v0.1.md §1，
  * 逐帧字段表见 docs/protocol/frames.md）。
  *
  * WS 与 IPC 复用同一帧结构（决策 D-04）。解析后 transform 为**扁平消息**

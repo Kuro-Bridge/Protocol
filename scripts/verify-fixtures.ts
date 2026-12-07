@@ -257,7 +257,7 @@ function main(): void {
         console.log(`${TAG} 仓内模式：三方一致校验（目录实况 ↔ ${SUMS_NAME} 登记 ↔ 测试注册表）。`);
     } else {
         console.log(
-            `${TAG} 包内模式：两方校验（目录 ↔ ${SUMS_NAME}）；三方校验需在 KuroProtocol 仓内运行。`,
+            `${TAG} 包内模式：两方校验（目录 ↔ ${SUMS_NAME}）；三方校验需在 Protocol 仓内运行。`,
         );
     }
 

@@ -24,7 +24,7 @@ const REQUEST_TIMEOUT_MS = 15_000;
 
 /** 发布失败时打印的信任配置说明（repo 取 Actions 环境变量，避免写死仓库名）。 */
 function printTrustGuidance(name: string): void {
-    const repo = process.env["GITHUB_REPOSITORY"] ?? "Kuro-Bridge/KuroProtocol";
+    const repo = process.env["GITHUB_REPOSITORY"] ?? "Kuro-Bridge/Protocol";
     console.log(`${TAG} 处置（本机 npm login，npm ≥ 11.15）：`);
     console.log(
         `${TAG}   npm trust github ${name} --file release.yml --repo ${repo} ` +
@@ -37,7 +37,7 @@ function printTrustGuidance(name: string): void {
 }
 
 function fail(detail: string): never {
-    console.log(`${TAG} ❌ ${detail}`);
+    console.log(`${TAG} 失败：${detail}`);
     process.exit(1);
 }
 
@@ -125,12 +125,12 @@ async function exchangeForPackage(idToken: string, name: string): Promise<void> 
         if (typeof body.token !== "string" || body.token === "") {
             fail("换 token 响应缺少 token");
         }
-        console.log(`${TAG} ✅ 已换到包级短时 token：信任配置可用（token 不打印、不落盘）`);
+        console.log(`${TAG} 通过：已换到包级短时 token，信任配置可用（token 不打印、不落盘）`);
         return;
     }
     const message = await readRegistryMessage(response);
     if (response.status === 404) {
-        console.log(`${TAG} ❌ registry 回 404：该包当前没有可用的 npm 信任配置。`);
+        console.log(`${TAG} 失败：registry 回 404，该包当前没有可用的 npm 信任配置。`);
         console.log(
             `${TAG} 三种原因同码：没配 / claim 与 release.yml 不符 / 建成后超过 2 天没完成首次发布而失效。`,
         );
@@ -138,7 +138,7 @@ async function exchangeForPackage(idToken: string, name: string): Promise<void> 
         process.exit(1);
     }
     console.log(
-        `${TAG} ⚠️ 换 token 失败（HTTP ${response.status}${message === "" ? "" : `：${message}`}）` +
+        `${TAG} 警告：换 token 失败（HTTP ${response.status}${message === "" ? "" : `：${message}`}）` +
             "——非 404，不拦截发布；npm publish 会再次尝试",
     );
 }
@@ -152,6 +152,6 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    console.log(`${TAG} ❌ ${message}`);
+    console.log(`${TAG} 失败：${message}`);
     process.exitCode = 1;
 });

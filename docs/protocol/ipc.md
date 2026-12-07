@@ -1,7 +1,7 @@
 # IPC 内部通道（Java 薄壳 ↔ Node 子进程）
 
-> 本文描述 `src/messages/ipc.ts` 定义的帧语义。该通道是主仓 KuroAdapter 全量线专用（Paper
-> 插件 Java 薄壳 ↔ 内嵌 Node 业务核心），纯净线（KuroAdapter-Pure）与 WS 对端不消费。
+> 本文描述 `src/messages/ipc.ts` 定义的帧语义。该通道是 Omni 全量线专用（Paper
+> 插件 Java 薄壳 ↔ 内嵌 Node 业务核心），纯净线（PureJE）与 WS 对端不消费。
 
 ## 通道定位
 

@@ -56,12 +56,12 @@
 | 0.3.1 | 2026-09-13 | MVP-3 | `hello.client` 可选自报身份串（仅日志辨识，无行为分支）；配套 config `ws` 监听段（非帧变更） | ADR-028 |
 | （无 bump） | 2026-09-14 | MVP-4 | napuketto CLI 嵌入（ADR-029）——协议 0.3.1 **一字不动**；QR 登录走文件交接，主动放弃 IPC 帧方案（即不做 0.3.2） | MVP4-NOTES |
 | **0.4.0** | 2026-09-14 | 改名 | **Breaking（唯一）**：握手子协议 `kurobot-ws.v1` → `kurobridge-ws.v1`、`PROTOCOL_NAME` 同步改名（品牌迁移 KuroBot → KuroBridge，ADR-030）。`.v1` 大版本不变，**帧 schema 形状零变化**；one-name-only——旧名对端握手期直接拒绝，不做双名兼容、不做自动迁移。npm scope 同步 `@kurobot/*` → `@kuro-bridge/*` | ADR-030、RENAME-NOTES |
-| （拆仓） | 2026-09-15 | KuroProtocol | 本仓建立：自主仓 `59d3be7` 平移（协议内容零改动），接管协议演进；包 `@kuro-bridge/protocol` 版本对齐 **0.4.0** | 本仓决策档案 ADR-001 |
+| （拆仓） | 2026-09-15 | Protocol | 本仓建立：自主仓 `59d3be7` 平移（协议内容零改动），接管协议演进；包 `@kuro-bridge/protocol` 版本对齐 **0.4.0** | 本仓决策档案 ADR-001 |
 | **0.4.1** | 2026-10-24 | 发布工程 | 发布件与元数据修复：bin 切 TS 源码分发（Node ≥ 22.18 类型擦除）、补 `repository`（provenance 校验必需）、发布链改 OIDC 可信发布（ADR-004）。**线协议零变更**：schema / 帧目录 / 金样本均不动，`fixtures/v0.4/` 继续有效 | 本仓 ADR-004 |
 | **0.5.0** | 2026-12-06 | 协议扩展 | 新增 `server_start` / `server_stop` 生命周期事件、`advancement` / `kick` / `ban` / `broadcast` / `server_switch` 出站事件；`query` 增 `kind="players"`、`status` 增可选 `players`；全出站事件增可选多服标识 `serverId` / `serverName`；`command_result` 支持长输出同 id 分段流式回传（`chunkIndex` / `totalChunks` / `isFinal`）。新建 `fixtures/v0.5/` 金样本目录（19 份） | 本仓 commits `8d0d2e7`、`5537dae`、`874d803` |
 | **1.0.0** | 2026-12-06 | 正式定稿 | **1.0.0 正式发布定稿**（保持 `WS_SUBPROTOCOL = "kurobridge-ws.v1"`，依靠主版本 `1 !== 0` 与 `0.x` 隔离）：新增握手能力协商 `capabilities` / `KNOWN_CAPABILITIES`（含 `command_streaming`）；统一结构化错误模型 `ERROR_CODES`（8 项初始标准码，开放式 `UPPER_SNAKE_CASE`）与 `errorBodySchema`（`hello_ack` 失败体 `reason` → `error` + `code?`）；13 个 WS 出站事件统一 `eventEnvelopeFields`（`serverId?` / `serverName?` / `timestamp?`）；8 个 WS 玩家事件与 4 个 IPC 玩家事件增可选 `playerUuid`；`death` / `player_death` 玩家字段对齐 `playerName`；`query_result` ok 分支改为按 `kind` 判别联合体；IPC `status` 复用 `statusSnapshotSchema`；`hello.token`/`client` 禁空串；明确 `1.x` `header` 冻结与非 `hello` 请求校验失败回 `INVALID_PARAMS`。新建 `fixtures/v1.0/` 金样本集（25 份） | 本仓 ADR-005 |
 
-0.1.0 → 0.4.0 的演进发生在主仓 KuroAdapter（出处列的 ADR 编号与阶段册均指主仓台账，见
+0.1.0 → 0.4.0 的演进发生在主仓 Omni（出处列的 ADR 编号与阶段册均指主仓台账，见
 `src/meta.ts` 版本史注释）；本仓自 0.4.0 起接管协议演进。
 
 ## 现行变更流程（四件套同改）

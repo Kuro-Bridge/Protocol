@@ -1,6 +1,6 @@
 /**
  * WS 侧消息（kurobridge-ws；逐帧字段表见 docs/protocol/frames.md，
- * 原始设想与 v0.2 增量沿革见主仓 KuroAdapter docs/history/draft-v0.1.md §2/§6）
+ * 原始设想与 v0.2 增量沿革见主仓 Omni docs/history/draft-v0.1.md §2/§6）
  *
  * v0.2（MVP 阶段一）：chat 双向携带 channel；hello_ack ok 体携带 channelBindings（ADR-004）；
  * 新增 join / leave / status / bindings_updated 事件（Server→Peer）。
@@ -68,7 +68,7 @@ const helloBodySchema = z.object({
      */
     token: z.string().min(1).optional(),
     /**
-     * 对端自报身份串（v0.3.1 可选，MVP-3；1.0.0 起非空串）：建议 `名称/版本` 形如 napukettoqq/1.0。
+     * 对端自报身份串（v0.3.1 可选，MVP-3；1.0.0 起非空串）：建议 `名称/版本` 形如 napuketto/1.0。
      * 服务端仅用于连接日志辨识（握手成功日志展示），不做任何行为分支。
      */
     client: z.string().min(1).optional(),

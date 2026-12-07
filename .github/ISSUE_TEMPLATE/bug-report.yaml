@@ -14,7 +14,7 @@ body:
         - 帧与字段 schema（src/）
         - IPC 帧（src/messages/ipc.ts）
         - 金样本（fixtures/）
-        - 对端接入规格书（docs/peer-guide.md）
+        - 协议规格书（docs/protocol/）
         - npm 包本身
         - 不确定
     validations:
@@ -51,8 +51,8 @@ body:
       description: 请填写运行环境的版本信息。
       value: |
         - Node 版本: <!-- 例如 26 -->
-        - @kuro-bridge/protocol 版本: <!-- 例如 0.4.0 -->
-        - 消费方与版本: <!-- 例如 KuroAdapter 0.1.0 / KuroAdapter-Pure 0.1.0 / koishi-plugin-kurobridge 0.2.0 -->
+        - @kuro-bridge/protocol 版本: <!-- 例如 1.0.0 -->
+        - 消费方与版本: <!-- 例如 Omni / PureJE / Adapter-Koishi -->
     validations:
       required: true
   - type: textarea

@@ -25,7 +25,7 @@ body:
   - type: textarea
     attributes:
       label: 期望的解决方案
-      description: 请说明你希望如何解决。注意：协议行为变更须四件套同改（schema、peer-guide、fixtures、changelog）。
+      description: 请说明你希望如何解决。注意：协议行为变更须四件套同改（src/ schema、docs/protocol/ 规格文档、fixtures/ 金样本、docs/protocol/versioning.md）。
     validations:
       required: true
   - type: textarea

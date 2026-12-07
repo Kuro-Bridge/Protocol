@@ -47,7 +47,7 @@
           - "/tsdown.config.ts"
           - "/vitest.config.ts"
           - "/biome.jsonc"
-          - "/mise.toml"
+          - "/.fallowrc.jsonc"
           - "/pnpm-workspace.yaml"
 
 "dependencies":

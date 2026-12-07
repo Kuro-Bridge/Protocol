@@ -1,5 +1,5 @@
 <div align="center">
-<h1 id="kuroprotocol">
+<h1 id="protocol">
   <img src=".github/assets/wordmark.svg" alt="KuroBridge Protocol" width="800">
 </h1>
 <p>
@@ -9,7 +9,7 @@
 </p>
 </div>
 
-**KuroProtocol** 是 `kurobridge-ws` 线协议的唯一契约源（SSOT），以 `src/` 的 zod schema 为权威定义，向所有 MC 服务端与聊天对端分发类型校验、规格文档与金样本夹具（包版本 ≡ 协议版本）
+**Protocol** 是 `kurobridge-ws` 线协议的唯一契约源（SSOT），以 `src/` 的 zod schema 为权威定义，向所有 MC 服务端与聊天对端分发类型校验、规格文档与金样本夹具（包版本 ≡ 协议版本）
 
 ## 契约
 
@@ -23,8 +23,8 @@
 
 | 阵营 | 实现 |
 | :--- | :--- |
-| **MC 服务端** | [**KuroAdapter**](https://github.com/Kuro-Bridge/Omni) · **KuroAdapter Pure**（[JE](https://github.com/Kuro-Bridge/PureJE) · [BE](https://github.com/Kuro-Bridge/PureBE)） |
-| **聊天对端** | [**Adapter-koishi**](https://github.com/Kuro-Bridge/Adapter-Koishi)（官方）· 第三方对端 |
+| **MC 服务端** | [**Omni**](https://github.com/Kuro-Bridge/Omni) · [**PureJE**](https://github.com/Kuro-Bridge/PureJE) · [**PureBE**](https://github.com/Kuro-Bridge/PureBE) |
+| **聊天对端** | [**Adapter-Koishi**](https://github.com/Kuro-Bridge/Adapter-Koishi)（官方）· 第三方对端 |
 
 ## 文档
 
@@ -35,7 +35,7 @@
 
 ## English
 
-**KuroProtocol** (`@kuro-bridge/protocol`) is the single source of truth for the `kurobridge-ws` wire protocol, shipping authoritative zod schemas, cross-repo specifications, and golden fixtures (`fixtures/v1.0/`) in one npm package (package version = protocol version).
+**Protocol** (`@kuro-bridge/protocol`) is the single source of truth for the `kurobridge-ws` wire protocol, shipping authoritative zod schemas, cross-repo specifications, and golden fixtures (`fixtures/v1.0/`) in one npm package (package version = protocol version).
 
 - **Verify fixtures**: `npx kuro-bridge-verify-fixtures` (Node.js 22.18+)
 - **Develop**: `pnpm install && pnpm gate`

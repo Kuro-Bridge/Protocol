@@ -45,6 +45,7 @@
         "lint": "biome lint .",
         "format": "biome format --write .",
         "check": "biome check . && tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json",
+        "check:fallow": "fallow dead-code && fallow architecture",
         "fix": "biome check --write . && tsc --noEmit && tsc --noEmit -p scripts/tsconfig.json",
         "test": "vitest run --reporter=agent --silent=passed-only",
         "test:watch": "vitest",
@@ -53,7 +54,7 @@
         "verify:docs": "node scripts/check-doc-links.ts",
         "verify:release": "node scripts/verify-release.ts",
         "verify:trust": "node scripts/verify-trust.ts",
-        "gate": "pnpm check && pnpm test && pnpm build:quiet && pnpm verify:fixtures && pnpm verify:version && pnpm verify:docs"
+        "gate": "pnpm check && pnpm check:fallow && pnpm test && pnpm build:quiet && pnpm verify:fixtures && pnpm verify:version && pnpm verify:docs"
     },
     "dependencies": {
         "zod": "^4.0.0"
@@ -61,6 +62,7 @@
     "devDependencies": {
         "@biomejs/biome": "^2.5.14",
         "@types/node": "^26.6.1",
+        "fallow": "^3.49.0",
         "tsdown": "^0.22.14",
         "typescript": "^7.0.2",
         "vitest": "^4.1.10"

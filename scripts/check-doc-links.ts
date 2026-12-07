@@ -28,13 +28,13 @@ interface Exemption {
 }
 
 /**
- * 豁免清单：指向姊妹仓（主仓 KuroAdapter / KuroAdapter-Pure）布局的跨仓引用，本仓
+ * 豁免清单：指向姊妹仓（Omni / PureJE）布局的跨仓引用，本仓
  * 不存在同名文件；每条附证据理由。files 省略 = 全局豁免，否则仅豁免指定文件。
  */
 const EXEMPTIONS: readonly Exemption[] = [
     {
-        // 主仓 KuroAdapter 的历史文档目录：src 注释保留的历史草案出处引用
-        // （src/index.ts / src/frame.ts / src/messages/ws.ts 指向主仓 docs/history/draft-v0.1.md）。
+        // Omni 的历史文档目录：src 注释保留的历史草案出处引用
+        // （src/index.ts / src/frame.ts / src/messages/ws.ts 指向 Omni docs/history/draft-v0.1.md）。
         match: /^docs\/history\//,
     },
 ];

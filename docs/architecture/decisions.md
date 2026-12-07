@@ -1,7 +1,7 @@
 # 决策档案
 
 本仓 ADR-001~005 为拆仓后的协议仓独立编号（与主仓编号体系相互独立）；拆仓前的协议历史 ADR
-（如主仓 ADR-026 兼容协商、ADR-030 品牌迁移）见主仓 KuroAdapter 的决策台账。
+（如主仓 ADR-026 兼容协商、ADR-030 品牌迁移）见主仓 Omni 的决策台账。
 
 ## ADR-001 协议 SSOT 收口与发布线唯一（2026-09-16）
 
@@ -14,7 +14,7 @@
 - **原则**：**发布只能从 SSOT 仓出**——包版本 ≡ 协议版本的语义只在 SSOT 仓成立；任何同名包
   的第二份 package.json 必须 `private`。
 - **现行落点**：版本锚 `pnpm verify:version`（包版本 ≡ `src/meta.ts` 的 `PROTOCOL_VERSION`）；
-  发布流程见[发布手册](../guides/release.md)。
+  发布流程见 `.github/workflows/release.yml`。
 
 ## ADR-002 fixtures 契约校验导出 validateFixture（2026-09-17）
 
@@ -64,12 +64,12 @@
   不是「第二双眼睛」；减摩擦时可只删 Required reviewers、保留 environment 与分支策略。
 - **代价**：每次发布多一次审批点击；npm 信任配置 2 天内必须完成首发，使「配配置」与「发版本」
   必须同行；artifact 保留 30 天，审批拖过期需 dispatch 重跑（registry 比对保证幂等）。
-- **现行落点**：流水线与排障见[发布手册](../guides/release.md)；版本锚、夹具锚、版本史行与
+- **现行落点**：流水线定义见 `.github/workflows/release.yml`；版本锚、夹具锚、版本史行与
   发布件清单由 `scripts/verify-release.ts`（`pnpm verify:release`）机器校验。
 
 ## ADR-005 1.0.0 正式定稿与演进护栏（2026-12-06）
 
-0.x 阶段（`0.1.0`–`0.5.0`）承担了原型验证与多阵营（KuroAdapter / KuroAdapter-Pure / Koishi /
+0.x 阶段（`0.1.0`–`0.5.0`）承担了原型验证与多阵营（Omni / PureJE / Adapter-Koishi /
 第三方对端）接入磨合，遗留了 `death.player` 与 `playerName` 命名分裂、`hello_ack` 失败使用
 `reason` 而业务结果用 `error`、`query_result` 缺 `kind` 导致弱类型、`command_result` 缺能力协商
 门控以及错误码仅靠自然语言字符串等债务。借升入 `1.0.0` 正式版窗口期一次收口，之后进入 `1.x`

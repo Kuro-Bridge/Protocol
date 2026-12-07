@@ -1,0 +1,127 @@
+{
+    "$schema": "./node_modules/fallow/schema.json",
+    // 锁定最低 fallow 版本，对齐配置语法并防止旧版 CLI 语义漂移
+    "minimumVersion": "3.49.0",
+    // 本文件内已使用的导出不重复报告未用
+    "ignoreExportsUsedInFile": true,
+    // 门禁规则：死代码、未用开发依赖、私有类型泄漏、循环依赖与越层依赖均设为 error
+    "rules": {
+        "unused-dev-dependencies": "error",
+        "private-type-leaks": "error",
+        "circular-dependencies": "error",
+        "re-export-cycle": "error",
+        "boundary-violation": "error"
+    },
+    // 按需重复率审计：排除测试样本样板
+    "duplicates": {
+        "minOccurrences": 3,
+        "minLines": 8,
+        "minTokens": 50,
+        "ignore": [
+            "tests/**",
+            "**/*.test.*"
+        ]
+    },
+    // 按需健康度审计：排除测试、纯门面出口与门禁脚本
+    "health": {
+        "ignore": [
+            "tests/**",
+            "**/*.test.*",
+            "scripts/**",
+            "src/index.ts"
+        ]
+    },
+    // 仓内模块分层单向依赖约束
+    "boundaries": {
+        "zones": [
+            {
+                "name": "tests",
+                "patterns": [
+                    "tests/**"
+                ]
+            },
+            {
+                "name": "scripts",
+                "patterns": [
+                    "scripts/**"
+                ]
+            },
+            {
+                "name": "src-meta",
+                "patterns": [
+                    "src/meta.ts"
+                ]
+            },
+            {
+                "name": "src-frame",
+                "patterns": [
+                    "src/frame.ts"
+                ]
+            },
+            {
+                "name": "src-messages",
+                "patterns": [
+                    "src/messages/**"
+                ]
+            },
+            {
+                "name": "src-fixtures",
+                "patterns": [
+                    "src/fixtures.ts"
+                ]
+            },
+            {
+                "name": "src-entry",
+                "patterns": [
+                    "src/index.ts"
+                ]
+            }
+        ],
+        "rules": [
+            {
+                "from": "src-meta",
+                "allow": []
+            },
+            {
+                "from": "src-frame",
+                "allow": []
+            },
+            {
+                "from": "src-messages",
+                "allow": [
+                    "src-frame"
+                ]
+            },
+            {
+                "from": "src-fixtures",
+                "allow": [
+                    "src-frame",
+                    "src-messages"
+                ]
+            },
+            {
+                "from": "src-entry",
+                "allow": [
+                    "src-meta",
+                    "src-frame",
+                    "src-messages",
+                    "src-fixtures"
+                ]
+            },
+            {
+                "from": "scripts",
+                "allow": []
+            },
+            {
+                "from": "tests",
+                "allow": [
+                    "src-entry",
+                    "src-meta",
+                    "src-frame",
+                    "src-messages",
+                    "src-fixtures"
+                ]
+            }
+        ]
+    }
+}

@@ -170,8 +170,8 @@
 ```text
 # 1. WS 升级：GET ws://mc.example.com:25580，头带 Sec-WebSocket-Protocol: kurobridge-ws.v1
 P→ {"header":{"type":"hello","id":"3f9d2c1e-8b4a-4c3e-9a2d-7f1e5b6c8d90"},
-    "body":{"peerId":"napuketto-01","platform":"napukettoqq","version":"1.0.0",
-            "protocolVersion":"1.0.0","token":"s3cret","client":"napukettoqq/1.0",
+    "body":{"peerId":"napuketto-01","platform":"napuketto","version":"1.0.0",
+            "protocolVersion":"1.0.0","token":"s3cret","client":"napuketto/1.0",
             "capabilities":["command_streaming"]}}
 S→ {"header":{"type":"hello_ack","id":"3f9d2c1e-8b4a-4c3e-9a2d-7f1e5b6c8d90"},
     "body":{"ok":true,"serverId":"survival-1","version":"1.0.0",

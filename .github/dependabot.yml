@@ -1,0 +1,44 @@
+# Dependabot 依赖更新配置
+#
+# - npm：每周一 09:00（Asia/Shanghai），production 与 development 各自的 patch/minor 合并分组；
+#   major 单独提 PR 以便人工评估破坏性变更（如 zod 协议校验行为变化）。
+# - github-actions：每周一更新 Actions 版本引用。
+# - labels：triage.yml 显式跳过 Dependabot PR（GITHUB_TOKEN 只读），标签由本配置直接指定。
+
+version: 2
+updates:
+    - package-ecosystem: npm
+      directory: "/"
+      schedule:
+          interval: weekly
+          day: monday
+          time: "09:00"
+          timezone: Asia/Shanghai
+      open-pull-requests-limit: 5
+      labels:
+          - "dependencies"
+      groups:
+          production-dependencies:
+              dependency-type: production
+              update-types:
+                  - patch
+                  - minor
+          development-dependencies:
+              dependency-type: development
+              update-types:
+                  - patch
+                  - minor
+
+    - package-ecosystem: github-actions
+      directory: "/"
+      schedule:
+          interval: weekly
+          day: monday
+          time: "09:00"
+          timezone: Asia/Shanghai
+      labels:
+          - "ci"
+      groups:
+          github-actions:
+              patterns:
+                  - "*"
